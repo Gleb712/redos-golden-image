@@ -25,10 +25,31 @@ check "Длина пароля не менее 12 символов по конф
 for credit in dcredit ucredit lcredit ocredit; do
     check "Параметр $credit равен 0"         grep -Eq "^[[:space:]]*$credit[[:space:]]*=[[:space:]]*0([[:space:]]*(#.*)?)?$" /etc/security/pwquality.conf
 done
-check "Глубина истории равна 3"     grep -Eq '^[[:space:]]*remember[[:space:]]*=[[:space:]]*3([[:space:]]*(#.*)?)?$' /etc/security/pwhistory.conf
-for policy in pwquality pwhistory; do
-    check "$policy: проверка применяется при смене пароля от root"         grep -Eq '^[[:space:]]*enforce_for_root([[:space:]]*(#.*)?)?$' "/etc/security/$policy.conf"
-done
+
+pwhistory_setting() {
+    local name=$1 expected=$2 pam_file
+
+    for pam_file in /etc/pam.d/system-auth /etc/pam.d/password-auth; do
+        awk -v name="$name" -v expected="$expected" '
+            $1 == "password" && $2 ~ /^(required|requisite)$/ &&
+            $3 == "pam_pwhistory.so" {
+                for (i = 4; i <= NF && $i !~ /^#/; i++) {
+                    if ($i == name || index($i, name "=") == 1) {
+                        actual = $i
+                    }
+                }
+            }
+            END { exit (actual != expected) }
+        ' "$pam_file" || return 1
+    done
+}
+
+check "Глубина истории равна 3" pwhistory_setting remember remember=3
+check "pwquality: проверка применяется при смене пароля от root" \
+    grep -Eq '^[[:space:]]*enforce_for_root([[:space:]]*(#.*)?)?$' /etc/security/pwquality.conf
+check "pwhistory: проверка применяется при смене пароля от root" \
+    pwhistory_setting enforce_for_root enforce_for_root
+
 for pam_file in /etc/pam.d/system-auth /etc/pam.d/password-auth; do
     check "$pam_file: подключён pam_pwquality" grep -Eq '^[[:space:]]*password[[:space:]]+[^[:space:]]+[[:space:]]+pam_pwquality\.so([[:space:]]|$)' "$pam_file"
     check "$pam_file: подключён pam_pwhistory" grep -Eq '^[[:space:]]*password[[:space:]]+[^[:space:]]+[[:space:]]+pam_pwhistory\.so[[:space:]]+.*use_authtok' "$pam_file"
