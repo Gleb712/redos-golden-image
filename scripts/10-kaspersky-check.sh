@@ -70,8 +70,9 @@ cleanup_script=/usr/local/scripts/kesl_folder_clean.sh
 check "Скрипт очистки исполняемый" test -x "$cleanup_script"
 check "Синтаксис скрипта очистки корректен" sh -n "$cleanup_script"
 cron_matches=$(awk -v script="$cleanup_script" '
-    NF == 7 && $1 == "59" && $2 == "23" && $3 == "*" && $4 == "*" &&
-    $5 == "*" && $6 == "root" && $7 == script { count++ }
+    $1 == "59" && $2 == "23" && $3 == "*" && $4 == "*" &&
+    $5 == "*" && $6 == "root" && $7 == script &&
+    (NF == 7 || (NF == 8 && $8 == "--apply")) { count++ }
     END { print count + 0 }
 ' /etc/crontab)
 check_eq "В crontab одна запись очистки на 23:59" "1" "$cron_matches"
