@@ -28,8 +28,8 @@
 | 07 | `security/firewall` | firewalld, зоны | 2.8 | + |
 | 08 | `services/base` | chrony, rsyslog, postfix | 2.9.1–2.9.3 | + |
 | 09 | `services/zabbix` | Zabbix agent 2 | 2.9.5–2.9.8 | + |
-| 10 | `services/kaspersky` | klnagent, KESL, очистка | 2.10 | - |
-| 11 | `network/dns` | DNS, CA-сертификаты | 2.4, 2.6 | - |
+| 10 | `services/kaspersky` | klnagent, KESL, очистка | 2.10 | + |
+| 11 | `network/dns` | DNS, CA-сертификаты | 2.4, 2.6 | + |
 | 12 | `system/logs` | История команд, journald, logrotate | 2.11, 2.12 | - |
 | 13 | `template/prepare` | Очистка, шаблон, тестовый клон | 2.13, 2.14 | - |
 
@@ -90,13 +90,13 @@ DNS (этап 11) намеренно идёт после установки вс
 - [x] Мониторинг PostgreSQL и pacemaker
 
 ### 10 · services/kaspersky
-- [ ] klnagent64 16.3: сервер `uv-sp-ksc-02.uvm-group.com`, порты 14000/13000, SSL
-- [ ] KESL 12.5: начальная настройка
-- [ ] Скрипт очистки и задание cron
+- [x] klnagent64 16.3: сервер `uv-sp-ksc-02.uvm-group.com`, порты 14000/13000, SSL
+- [x] KESL 12.5: начальная настройка
+- [x] Скрипт очистки и задание cron
 
 ### 11 · network/dns
-- [ ] `resolv.conf`: search `uvm-group.com`, DNS 10.0.1.10 и 10.0.1.20 (через NetworkManager)
-- [ ] CA-сертификаты
+- [x] `resolv.conf`: search `uvm-group.com`, DNS 10.0.1.10 и 10.0.1.20 (через NetworkManager)
+- [x] CA-сертификаты
 
 ### 12 · system/logs
 - [ ] История команд в `/etc/bashrc`
