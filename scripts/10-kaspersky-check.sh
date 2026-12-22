@@ -48,11 +48,22 @@ check_eq "Порт UDP" "15000" "$(read_field 'UDP ports' <<< "$agent_info")"
 
 section "Антивирусные базы"
 app_info=$(timeout 15s /opt/kaspersky/kesl/bin/kesl-control --app-info 2>/dev/null) || true
-databases=$(read_field 'Application databases are loaded' <<< "$app_info")
-if [[ -z $databases ]]; then
-    databases=$(read_field 'Application databases loaded' <<< "$app_info")
-fi
-check_eq "Антивирусные базы загружены" "yes" "${databases,,}"
+for label in 'Application databases are loaded' 'Application databases loaded' 'Базы приложения загружены'; do
+    databases=$(read_field "$label" <<< "$app_info")
+    [[ -n $databases ]] && break
+done
+
+case "$databases" in
+    [Yy][Ee][Ss]|Да|да|ДА)
+        pass "Антивирусные базы загружены: $databases"
+        ;;
+    "")
+        fail "В выводе kesl-control отсутствует статус загрузки баз"
+        ;;
+    *)
+        fail "Антивирусные базы не загружены: $databases"
+        ;;
+esac
 
 section "Скрипт очистки и расписание"
 cleanup_script=/usr/local/scripts/kesl_folder_clean.sh
